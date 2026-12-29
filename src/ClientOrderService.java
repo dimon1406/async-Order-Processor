@@ -1,29 +1,31 @@
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ClientOrderService {
-    private final Map<Integer, List<String>> clientsWithOrders;
+    private final Map<Integer, String> clientsWithOrders;
+    private final ProductService prdService;
 
-    ClientOrderService(ConcurrentHashMap<Integer, List<String>> clientsWithOrders){
+    ClientOrderService(ConcurrentHashMap<Integer,String> clientsWithOrders, ProductService prdService){
         this.clientsWithOrders = clientsWithOrders;
+        this.prdService = prdService;
     }
 
-    public void addClient(Client client, List<String> products){
-        clientsWithOrders.put(client.getId(), products);
+    public void addClient(Client client, String product){
+        if (prdService.getPriceProduct(product)== null){
+            throw new IllegalArgumentException("Product is not found in a ProductService");
+        }
+
+        clientsWithOrders.put(client.getId(), product);
     }
 
     public void getOrder(Client client){
-        List<String> products = clientsWithOrders.get(client.getId());
-        if(products == null){
-            throw new IllegalArgumentException("Client is not found");
+        String product = clientsWithOrders.get(client.getId());
+
+        if(product==null || product.isBlank()){
+            throw new IllegalArgumentException("Product is not found");
         }
 
-        StringBuilder str = new StringBuilder();
-        for(String product: products){
-            str.append(product).append(" ");
-        }
-
-        System.out.println("Client products: "+ str.toString());
+        System.out.println("Client chose product: "+ product);
     }
+
 }
