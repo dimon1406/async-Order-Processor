@@ -18,6 +18,10 @@ public class ClientOrderService {
         clientsWithOrders.put(client.getId(), product);
     }
 
+    public void remoceClient(int id){
+        clientsWithOrders.remove(id);
+    }
+
     public void getOrder(Client client){
         String product = clientsWithOrders.get(client.getId());
 
